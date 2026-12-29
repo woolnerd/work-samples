@@ -84,3 +84,20 @@ Selected deployed products, live demonstrations, and sanitized client case studi
 - **AI-assisted development & evaluation controls:** Set architecture, invariants (tied directly to automated tests), and Architecture Decision Records (ADRs), and reviewed and merged 33 PRs where coding agents wrote the implementation code across `codex/*` and `claude/*` branches. Ran a pre-registered rules-only baseline evaluation (ADR 0027, 19 held-out synthetic cases): the layered design added no safety failures, cut modeled human review time 34% vs. rules-only, and used 33 model calls vs. 57 for single-shot routing. Replayed acceptance policies across 105 recorded outputs (`grounded-scope-v2` blocked two false passes allowed by `confidence-v1` with no new false blocks).
 
 **Outcome:** Public clean-room architecture and evaluation prototype with recorded snapshots, concurrency tests, and ADRs. *(Known limits stated in the README: synthetic datasets and illustrative gate thresholds; not validated on real production media.)*
+
+---
+
+## 6. Sanitized Case Study: Automated Media Processing Pipeline & Notion/SQLite Sync
+
+- **Engagement:** Fixed-price independent client delivery (client name omitted for confidentiality)
+- **Stack:** Python, FFmpeg, DaVinci Resolve (FCPXML & scripting), SQLite, Notion API, Google Drive, Node
+
+**Problem:** Turning multi-hour concert recordings into dozens of titled vertical social clips required repetitive timeline splitting, deliverable tracking across spreadsheets and Notion, and consistent batch titling, all under a fixed-price budget where scope creep or manual errors could wipe out margins.
+
+**My contribution:**
+- Built deterministic Python/FFmpeg tooling instead of forcing AI onto a rule-based media workflow: `split_concert_for_resolve.py` used FFmpeg `silencedetect` to find song boundaries and generate per-song FCPXML timelines for DaVinci Resolve, paired with Resolve scripting to organize bins and manifests.
+- Migrated clip tracking from Google Sheets into a local SQLite database synced with the Notion API (Clip Library and Deliverables databases), adding dry-run mode, Notion-vs-SQL diff reports, a CSV review loop, and Google Drive inventory checks.
+- Built a metadata-driven FFmpeg batch titling script (`title_batch.py`) pulling verified piece/composer metadata rather than raw filenames into mobile safe areas, with render-status and QC tracking, only running the batch after client approval on a sample title test.
+- **Scope management & AI-assisted development:** Used Codex to accelerate the Python/FFmpeg/Notion tooling while handling creative clip selection and edits directly in Resolve. Managed fixed-price expectations cleanly: resolved a 40-vs-42 clip ambiguity, validated the title test upfront, and separated out-of-scope full-length horizontal pieces into hourly work.
+
+**Outcome:** Delivered the full batch of 42 vertical clips (38 approved plus 4 revisions) cleanly on scope with repeatable, auditable tracking across SQLite and Notion.
